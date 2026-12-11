@@ -6,6 +6,8 @@
 
 把 [anything2handoutbook](skills/anything2handoutbook/) 整个目录放进你的 Agent 使用的技能目录，或在对话中直接让它读取 [SKILL.md](skills/anything2handoutbook/SKILL.md)。在 AGY 中调用 `/anything2handoutbook`。给出目标读者、已有材料、读完要做成的一件事，以及这次要交提纲、样节还是完整章。
 
+同时写明读者拿到的是单文件 PDF，还是讲义和固定版本的配套源码。两种交付分别按 [内容覆盖与读者包](skills/anything2handoutbook/references/project.md#读者拿到的材料与内容范围) 定章卡，再按 [实际阅读格式](skills/anything2handoutbook/references/first-draft.md#把实际阅读格式做出来) 实走验收。
+
 | 入口 | 可以这样说 |
 | --- | --- |
 | **做** | 把这份课件和习题写成一章数学讲义。定前置和章卡，交正文、习题、解答和阅读版。 |
