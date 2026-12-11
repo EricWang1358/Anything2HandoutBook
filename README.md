@@ -17,7 +17,7 @@
 
 > /goal 用 anything2handoutbook 把这些材料编成一章完整讲义。固定读者任务和验收线。请未参与写作的独立子代理审冻结首稿，按意见返修后换一个独立子代理复审。两轮起步，继续迭代到最终成品通过放行检查。每道题保留独立作答与歧义检查，关键结论有区分性证据，最终成品有实走记录。六维均分至少 9、每维至少 8、所有适用教法项为 2，无待核项或实质问题。交正文、验证材料、题卷、解析、最终阅读版和各轮评审原件。
 
-完整稿的 [放行规约](skills/anything2handoutbook/references/release.md) 提供证据格式和校验命令。
+完整稿的 [放行规约](skills/anything2handoutbook/references/release.md) 提供证据格式和校验命令。用 [Codex 完成前检查](skills/anything2handoutbook/references/goal.md) 可让 `update_goal(complete)` 在实际放行失败时被拦截。
 
 [完整手册 PDF](docs/technical-book-workflow.pdf) · [LaTeX 源码](docs/technical-book-workflow.tex) · [盲评提示词与 30 个评分点](skills/anything2handoutbook/references/blind-review.md)
 

@@ -174,7 +174,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def assess(root, record):
+def assess(root, record, *, score_floor=(0, 0)):
     author = record["author"]
     require(text(author), "Author identity missing")
     draft = record["draft"]
@@ -212,6 +212,8 @@ def assess(root, record):
         minimum_dimension = record.get("minimum_dimension", 8)
         for value in (minimum_average, minimum_dimension):
             require(type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 10, "Invalid score threshold")
+        minimum_average = max(minimum_average, score_floor[0])
+        minimum_dimension = max(minimum_dimension, score_floor[1])
         if sum(totals.values()) < minimum_average * len(DIMENSIONS) or min(totals.values()) < minimum_dimension:
             problems.append(f"Scores below release bar: {totals}")
 

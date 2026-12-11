@@ -2,6 +2,8 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -10,6 +12,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/anything2handoutbook/scri
 SPEC = importlib.util.spec_from_file_location("check_release", SCRIPT)
 gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gate)
+GOAL_SCRIPT = SCRIPT.with_name("check_goal_release.py")
 
 
 def write_json(path, value):
@@ -145,6 +148,67 @@ class CheckRelease(unittest.TestCase):
             ["PDF reader.pdf p1: inactive reveal/check prompt"],
         )
         self.assertEqual(gate.check_pdf_prompts(self.root, ["linked.pdf"]), [])
+
+
+class CheckGoalRelease(unittest.TestCase):
+    def setUp(self):
+        workspace = TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name).resolve()
+        self.first = self.root / "first"
+        self.first.mkdir()
+        (self.first / "draft.md").write_text("n=1. Calculate n+1.", encoding="utf-8")
+        (self.first / "reader.md").write_text("Question and separated answers.", encoding="utf-8")
+        self.record, self.review, _ = fixture(self.first, "draft.md", "reader.md")
+
+    def invoke(self, mode, *extra, status=None):
+        payload = ""
+        if status is not None:
+            payload = json.dumps({
+                "hook_event_name": "PreToolUse",
+                "tool_name": "update_goal",
+                "tool_input": {"status": status},
+            })
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", str(GOAL_SCRIPT), mode, "--root", str(self.root),
+             "--require", "first/release.json", "first/reader.md", *extra],
+            input=payload, capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+
+    def test_requires_every_explicit_delivery(self):
+        self.assertEqual(self.invoke("check").returncode, 0)
+        result = self.invoke("check", "--require", "second/release.json", "second/reader.md")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("second", result.stderr)
+
+    def test_cannot_substitute_a_different_artifact(self):
+        result = self.invoke("check", "--require", "first/release.json", "first/other.md")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Expected artifact missing from delivery", result.stderr)
+
+    def test_record_cannot_lower_goal_score_floor(self):
+        self.record.update(minimum_average=1, minimum_dimension=1)
+        self.review["scores"] = {
+            dimension: [{"score": score, "evidence": "Control"} for score in [1, 1, 2, 2, 2]]
+            for dimension in gate.DIMENSIONS
+        }
+        write_json(self.first / "release.json", self.record)
+        write_json(self.first / "review-2.json", self.review)
+        self.assertEqual(gate.assess(self.first, self.record), [])
+        result = self.invoke("check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Scores below release bar", result.stderr)
+
+    def test_hook_checks_current_bytes_and_blocks_only_completion(self):
+        self.assertEqual(self.invoke("codex-hook", status="complete").returncode, 0)
+        (self.first / "reader.md").write_text("Changed after acceptance.", encoding="utf-8")
+        result = self.invoke("codex-hook", status="complete")
+        self.assertEqual(result.returncode, 0)
+        denial = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(denial["permissionDecision"], "deny")
+        self.assertIn("changed file reader.md", denial["permissionDecisionReason"])
+        for status in ("blocked", "paused"):
+            self.assertEqual(self.invoke("codex-hook", status=status).returncode, 0)
 
 
 if __name__ == "__main__":
