@@ -1,0 +1,46 @@
+javac: 0
+java: 1
+
+== OLD PACKAGE ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== EXTRACTED PACKAGE ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== MOVED PACKAGE ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== CHILDREN-3 THREE VERSIONS ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 3 days: 1.50
+Nova 3 days: 9.00
+Total: 12.50
+Points: 4
+== CHILDREN-4 THREE VERSIONS ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 4 days: 3.00
+Nova 3 days: 9.00
+Total: 14.00
+Points: 4
+== NEW-RELEASE-1 THREE VERSIONS ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 1 days: 3.00
+Total: 9.50
+Points: 3
+ASSERTION FAILED: Different statements: old vs moved @ new-release-2

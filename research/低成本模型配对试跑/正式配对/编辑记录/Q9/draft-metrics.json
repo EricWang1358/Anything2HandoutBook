@@ -1,0 +1,37 @@
+{
+  "model": "hy4-flash",
+  "finish_reason": "length",
+  "requested_thinking": "disabled",
+  "max_tokens": 14000,
+  "usage": {
+    "prompt_tokens": 10843,
+    "completion_tokens": 14000,
+    "total_tokens": 24843,
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cached_tokens": 9728,
+      "cache_write_tokens": 0
+    },
+    "completion_tokens_details": {
+      "audio_tokens": 0,
+      "reasoning_tokens": 9720
+    },
+    "cost": 0,
+    "opencode": {
+      "billing_source": "go",
+      "list_cost": 0.00404123,
+      "allowance": 0.00242474,
+      "tokens": {
+        "input": 1115,
+        "output": 14000,
+        "reasoning": 9720,
+        "cache_read": 9728,
+        "cache_write_5m": 0,
+        "cache_write_1h": 0
+      }
+    }
+  },
+  "opencode": null,
+  "seconds": 81.304,
+  "characters": 13539
+}

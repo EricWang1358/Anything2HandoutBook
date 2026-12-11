@@ -1,0 +1,28 @@
+javac -encoding UTF-8 Lab.java → 0
+java Lab  → 0
+
+b1Public=ACCEPTED orders=1
+PASS: B1 guest COD accepted
+PASS: B1 guest COD wrote exactly one order
+b2Guest=REJECTED orders=0
+PASS: B2 guest reservation rejected
+PASS: B2 guest wrote no order
+b2Member=ACCEPTED orders=1
+PASS: B2 member reservation accepted
+PASS: B2 member wrote exactly one order
+browse=[B1:PUBLISHED, B2:UNPUBLISHED] orders=0
+PASS: partner browse sees B1 and B2
+PASS: partner browse writes no order
+guestB1Card=REJECTED orders=0 calls=0
+PASS: B1 guest card rejected
+PASS: B1 guest card wrote no order
+PASS: B1 guest card did not call gateway
+acceptFirst=REJECTED orders=0 calls=1
+PASS: accept-first returns declined
+PASS: accept-first writes no order on decline
+PASS: accept-first called gateway once
+b2Card=REJECTED orders=0 calls=0
+PASS: B2 card rejected by local admission rule
+PASS: B2 card wrote no order
+PASS: B2 card did not call gateway
+ALL CORRECT-PATH CHECKS PASSED

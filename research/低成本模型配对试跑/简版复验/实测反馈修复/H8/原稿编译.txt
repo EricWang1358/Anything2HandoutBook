@@ -1,0 +1,28 @@
+Lab.java:156: ����: �޷��Ӿ�̬�����������÷Ǿ�̬ ���� this
+            throw new CheckFailed("FAIL: " + label);
+                  ^
+Lab.java:164: ����: �޶����¾�̬��
+        Bookstore first = lab.new Bookstore();
+                          ^
+Lab.java:170: ����: �޶����¾�̬��
+        Bookstore second = lab.new Bookstore();
+                           ^
+Lab.java:176: ����: �޶����¾�̬��
+        Bookstore reserve = lab.new Bookstore();
+                            ^
+Lab.java:182: ����: �޶����¾�̬��
+        Bookstore browse = lab.new Bookstore();
+                           ^
+Lab.java:188: ����: �޶����¾�̬��
+        Bookstore wrong = lab.new Bookstore();
+                          ^
+Lab.java:200: ����: �޶����¾�̬��
+        Bookstore right = lab.new Bookstore();
+                          ^
+Lab.java:211: ����: �޶����¾�̬��
+        Bookstore predict = lab.new Bookstore();
+                            ^
+Lab.java:223: ����: �޷��Ӿ�̬�����������÷Ǿ�̬ ���� this
+        throw new CheckFailed("FAIL: checker stopped on the intentional wrong-order case");
+              ^
+9 ������

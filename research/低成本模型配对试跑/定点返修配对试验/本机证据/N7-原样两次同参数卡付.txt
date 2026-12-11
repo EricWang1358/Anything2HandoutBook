@@ -1,0 +1,7 @@
+javac -encoding UTF-8 Lab.java Probe.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Probe: 1
+
+ACCEPTED(CARD_ORDER_SAVED), orders=1, calls=1
+Exception in thread "main" java.lang.AssertionError: orderAlreadyPresentAtGatewayRequest: B1:bookstore-web:M001:CARD
+	at Lab$OrderService.place(Lab.java:213)
+	at Probe.main(Probe.java:7)

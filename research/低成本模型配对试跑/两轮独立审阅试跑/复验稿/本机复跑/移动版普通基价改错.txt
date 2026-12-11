@@ -1,0 +1,4 @@
+javac -encoding UTF-8 Lab.java: 0
+java Lab: 1
+
+ASSERTION FAILED: Different statements: old vs moved @ package

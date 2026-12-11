@@ -1,0 +1,12 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab --step1: 1
+
+Exception in thread "main" java.lang.AssertionError: STEP1 V2 new 2d boundary mismatch, got:
+Rental Record for Bob
+  B	6.00	2 days
+Amount owed is 6.00
+You earned 1 frequent renter points
+
+	at Lab.check(Lab.java:150)
+	at Lab.step1NewRelease2DayBoundary(Lab.java:266)
+	at Lab.main(Lab.java:322)

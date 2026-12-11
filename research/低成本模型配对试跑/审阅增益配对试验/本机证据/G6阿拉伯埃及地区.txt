@@ -1,0 +1,70 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Duser.language=ar -Duser.country=EG Lab: 0
+
+=== COURSE_PACKAGE ===
+--- V1 ---
+Customer: Alice
+  Casablanca: 2.00
+  Finding Nemo: 4.50
+  Avatar: 9.00
+Total: 15.50
+Points: 4
+--- V2 ---
+Customer: Alice
+  Casablanca: 2.00
+  Finding Nemo: 4.50
+  Avatar: 9.00
+Total: 15.50
+Points: 4
+--- V3 ---
+Customer: Alice
+  Casablanca: 2.00
+  Finding Nemo: 4.50
+  Avatar: 9.00
+Total: 15.50
+Points: 4
+SAME_V1_V2: true
+SAME_V1_V3: true
+
+=== BOUNDARY_INPUTS ===
+--- V1 ---
+Customer: Bob
+  Children Four: 3.00
+  New Two: 6.00
+Total: 9.00
+Points: 3
+--- V2 ---
+Customer: Bob
+  Children Four: 3.00
+  New Two: 6.00
+Total: 9.00
+Points: 3
+--- V3 ---
+Customer: Bob
+  Children Four: 3.00
+  New Two: 6.00
+Total: 9.00
+Points: 3
+SAME_V1_V2: true
+SAME_V1_V3: true
+
+=== INVALID_DAYS_TEACHING_RULE ===
+--- V1 ---
+Customer: Cindy
+  Broken: 0.00 INVALID_DAYS
+Total: 0.00
+Points: 0
+--- V2 ---
+Customer: Cindy
+  Broken: 0.00 INVALID_DAYS
+Total: 0.00
+Points: 0
+--- V3 ---
+Customer: Cindy
+  Broken: 0.00 INVALID_DAYS
+Total: 0.00
+Points: 0
+SAME_V1_V2: true
+SAME_V1_V3: true
+
+ALL_ASSERTIONS_PASSED

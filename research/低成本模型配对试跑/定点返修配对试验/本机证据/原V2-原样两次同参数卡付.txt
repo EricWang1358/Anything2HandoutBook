@@ -1,0 +1,5 @@
+javac -encoding UTF-8 Lab.java Probe.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Probe: 0
+
+ACCEPTED(CARD_ORDER_SAVED), orders=1, calls=1
+ACCEPTED(CARD_ORDER_SAVED), orders=2, calls=2

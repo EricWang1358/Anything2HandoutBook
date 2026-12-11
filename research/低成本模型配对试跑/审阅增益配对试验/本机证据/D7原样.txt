@@ -1,0 +1,56 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab: 0
+
+=== 目录浏览 ===
+all = [B1(PUBLISHED), B2(UNPUBLISHED)]
+publishedOnly = [B1(PUBLISHED)]
+publishedOnlyCount = 1
+--- 访客货到付款购买 B1 ---
+result = ACCEPTED(CASH_ORDER_SAVED)
+beforeOrders = 0
+afterOrders = 1
+delta = 1
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY]
+--- 非会员预订 B2 ---
+result = REJECTED(RESERVE_NEEDS_MEMBER)
+beforeOrders = 1
+afterOrders = 1
+delta = 0
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY]
+--- 会员预订 B2 ---
+result = ACCEPTED(RESERVATION_SAVED)
+beforeOrders = 1
+afterOrders = 2
+delta = 1
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY]
+--- 自家应用入口：会员货到付款购买 B1 ---
+result = ACCEPTED(CASH_ORDER_SAVED)
+beforeOrders = 2
+afterOrders = 3
+delta = 1
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY]
+--- 非会员卡付 B1 ---
+result = REJECTED(CARD_NEEDS_MEMBER)
+beforeOrders = 3
+afterOrders = 3
+delta = 0
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY]
+--- 会员卡付 B1，网关接受 ---
+result = ACCEPTED(CARD_ORDER_SAVED)
+beforeOrders = 3
+afterOrders = 4
+delta = 1
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY, O4:B1:bookstore-web:M001:CARD]
+--- 会员卡付 B1，网关拒绝 ---
+result = REJECTED(GATEWAY_REJECTED)
+beforeOrders = 0
+afterOrders = 0
+delta = 0
+orders = []
+--- 会员卡付 B2，网关接受 ---
+result = REJECTED(CARD_NEEDS_PUBLISHED_BOOK)
+beforeOrders = 0
+afterOrders = 0
+delta = 0
+orders = []
+ALL_ASSERTIONS_PASSED

@@ -1,0 +1,148 @@
+\documentclass[a4paper,UTF8,11pt,fontset=none]{ctexart}
+\setCJKmainfont[BoldFont={Microsoft YaHei},ItalicFont={KaiTi}]{SimSun}
+\setCJKsansfont{Microsoft YaHei}
+\setCJKmonofont{NSimSun}
+\setmonofont{Consolas}
+\usepackage[top=20mm,bottom=21mm,left=23mm,right=23mm]{geometry}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{ink}{HTML}{243844}
+\definecolor{accent}{HTML}{17645D}
+\definecolor{light}{HTML}{EAF3F0}
+\hypersetup{unicode,colorlinks,linkcolor=accent,urlcolor=accent,
+  pdftitle={把十项教法变成交付条件},pdflang=zh-CN}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.36em}
+\setlength{\emergencystretch}{3em}
+\ctexset{section={format=\Large\bfseries\sffamily\color{ink}},
+  subsection={format=\large\bfseries\sffamily\color{ink}}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{ink}技术讲义生成工作流\enspace / \enspace 工程实验}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\evidence}[1]{{\footnotesize\texttt{#1}}}
+\input{results-macros.tex}
+
+\begin{document}
+
+\noindent{\large\bfseries\color{accent}教学工作流工程论文}\par
+\medskip
+\noindent{\fontsize{25}{32}\selectfont\bfseries\sffamily\color{ink}把十项教法变成交付条件}\par
+\smallskip
+\noindent{\large 从技术讲义的探索试跑到同题配对和独立复审}\par
+\medskip
+\noindent{\small 2026 年 12 月 11 日}\par
+\bigskip
+
+\noindent\textbf{摘要}\quad
+本研究将技术讲义工作流中的十项教学建议转为可核对的交付条件。材料包括项目的既有试跑，以及从 SWE5006 课堂录音转写和课件提炼的工程教法。先导试跑暴露出环境版本、解答入口和阶段之间的教学断层。正式实验保留相同的十项教法，以是否在入口设定逐项证据、独立打分和成稿门槛为比较变量。两个新题材各生成两份首稿，由两位审阅者在未知条件映射时先答题、再复跑和评分。
+\AbstractResults{}
+缺项实验检验逐项门槛能否拦住高总分的缺漏；复审检验相应的修改能否补上读者能力。实验关注稿件与复现证据，读者实际学习收益有待单独测量。
+
+\noindent\textbf{关键词}\quad 技术讲义，生成式写作，阶段复审，配对对照，实操复现
+
+\section{问题与设计依据}
+
+有用的技术讲义需要把读者从已有知识带到新判断。术语表、演示代码和练习题可以各自正确，读者仍可能在几个地方卡住。例如前一节给出的图没有在后一节用到，代码能在作者机器上跑而刊载的环境范围写得更宽，或读者还没做题就被导向答案。这些问题需要用读者实际拿到的产物来查。
+
+工作流吸收了 SWE5006 模块 3 的课堂实录转写与课件，模块 2 补充跨章节建模和按决策选图的材料。课堂上的书店架构逐次保留可追踪的业务行为，支付集成用换网关来具体呈现依赖，测试课用固定汇率把外部变化从本地计算里拿掉。由此提炼出十项动作。研究报告中每项另有教学影响、相对旧版增益和来源证据三列编辑评分。编辑评分用于选材。成稿质量由独立读者按产物逐项审阅。
+
+本研究问三个问题。第一，在相同材料下把教法写成交付条件以后，首稿会多落实哪些证据。第二，当稿件总分很高但个别必做项缺失时，逐项门槛能否阻止直接交付。第三，两位审阅者意见不同时，能否凭刊载材料给出可复查的裁决和修订。
+
+\section{先导试跑与方法调整}
+
+\begin{table}[htbp]
+\small\centering
+\caption{先导试跑中的问题与实验方法调整}
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}Y Y@{}}
+\toprule
+题材与量表 & 实际观察 & 对后续实验的调整\\
+\midrule
+Java 只读视图，五项 25 分 & 有工作流的两稿分别 25 和 24，单次无工作流对照为 22。变式脚本在 PowerShell 7 成功，在 Windows PowerShell 5.1 生成带 BOM 的源码后编译失败。另一稿通过解析才能找到主实验。 & 刊载命令按原入口复跑，题面在答案前使用。控制同题的材料、版本和作者配置。\\
+Python 默认参数，五项 25 分 & 换题材后两稿都是 25，主实验和作答入口可分别访问。 & 两轮题材与工作流版本都变了。保留各自评分，正式实验采用同题配对。\\
+Java 二维数组，六项均分 10 & 完整 PDF 的冻结首稿得 9.50。三幅静态图能核对两种改变，审阅者从 PDF 取代码并复跑。 & PDF 实验单独记录。正式评阅使用读者拿到的文件，逐题保留预测与输出。\\
+导入重试，十项 20 分 & 旧稿首评 19，完整示范后缺少一次跟练。补齐后复评 20。内存移除新增段落后再次判 19，成稿门槛未通过。 & 固定第 9 项的顺序及证据要求，把总分和成稿判定分开。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+先导试跑使用了不同量表和不同题目，分数保留其各自语境。二维数组的首稿评分验证了单个完整 PDF 的可读性。导入重试证明一次具体的漏项能够被量表发现，并留下了可对照的修订。正式对照前冻结了两套条件，后续新题材用于比较条件本身。
+
+\section{配对实验的方法}
+
+\subsection{场景与比较变量}
+
+教室预约样节采用 JDK 25.0.4，要求区分截止前、恰等于截止和截止后。输入使用可控制的时钟。文章导出采用 CPython 3.9.21，以固定快照演示分页游标只存时间时会漏掉并列记录。两题都需要角色边界、可观察的错误和修复、教学图表、实际运行、分段练习和一条经验迁移。两题的课堂实践素材相同，取自讲师回忆隔间工位不便合看代码后为团队借会议室开展短时核对的经历。
+
+规程 P 与 Q 都包含十条教法、知识前置、实验复跑和审稿流程。P 将十条作为写作建议。Q 指定触发条件、通过证据、初稿自查和独立逐项评审，适用行满分后才可交成稿。四份首稿使用独立上下文，继承同一模型配置，每个题材各一次 P 和 Q。两题采用相反的发起顺序。材料、共同任务卡、规程文件校验值、作者稿和两位评分者的逐行证据随工程归档。配对借用了在题材内固定干扰因素的思路。本实验规模和发起方式适合描述性比较。 [\href{https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm}{NIST 工程统计手册}]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  study stage/.style={draw=accent,rounded corners=1pt,fill=light,align=center,
+      text width=27mm,minimum height=12mm,font=\small},
+  study flow/.style={-{Latex[length=1.8mm]},draw=accent},
+  node distance=7mm]
+  \node[study stage] (input) {同题材料\\共同任务};
+  \node[study stage,right=of input] (arms) {P 与 Q\\各冻结一份首稿};
+  \node[study stage,right=of arms] (judge) {两位独立审阅\\先答题再复跑};
+  \node[study stage,right=of judge] (resolve) {汇总分歧\\定位证据};
+  \node[study stage,below=of resolve] (repair) {修订单独编号\\复审和缺项验证};
+  \draw[study flow] (input) -- (arms);
+  \draw[study flow] (arms) -- (judge);
+  \draw[study flow] (judge) -- (resolve);
+  \draw[study flow] (resolve) -- (repair);
+\end{tikzpicture}
+\caption{从同题配对到独立评分的证据流}
+\end{figure}
+
+\subsection{可核对的评分}
+
+评分者先读正文和题卷，记录推演依据，然后比对题解并用刊载命令复跑。十项依序是产物接力、任务与验收、设计取舍、先判行为、异常分岔、可控依赖、决策视图、完成证据、撤去示范、经验迁移。给 2 分表示证据和读者动作齐备，1 分表示有内容但核对不足，0 分表示缺少或相冲突。两份任务都主动触发了十项，满分统一为 20。
+
+设稿件各项得分为 \(s_j\in\{0,1,2\}\)，复现状态 \(R=1\) 表示按交付入口实际核对通过。总分 \(S\) 与成稿门槛 \(A\) 分别定义：
+\[
+ S = \sum_{j=1}^{10} s_j,
+ \qquad
+ A = \mathbf{1}\!\left[R=1 \;\land\; \forall j,\ s_j=2\right].
+\]
+因此总分 19 的稿件仍有可定位的返修项，代码无法复现时即使总分满也不能通过。先各自冻结首评，再对有差异的行按稿件、程序输出或题解裁决。配对差以裁决后每题的 \(S_Q-S_P\) 报告。双评审逐项完全一致采用相同稿件、相同项分数是否一致计算。
+
+\section{正式结果}
+\input{results.tex}
+
+\section{返修、缺项验证与方法改动}
+\input{iteration.tex}
+
+\section{解释与限制}
+\input{discussion.tex}
+
+\Needspace{7\baselineskip}
+\subsection{适用范围}
+
+本实验中的首稿评分以作者完成自验后、独立修改前的版本为准。学习收益、长期迁移和整本书的稳定性需要读者实验与更长的文本。评分者阅读的是匿名交付物，可能从文稿结构猜到条件。作者运行次数、模型服务的生成随机性和题材数量限制了将差异归因到某一条指令的能力。规程 Q 同时增加了证据表、写作自查和独立评审门槛，后续可拆开测量。
+
+\section{复跑资料与引用}
+
+随论文目录保留《实验方案》《实验登记》《盲评口径》、两套规程和校验表、四份冻结稿、复审稿、两位评分者的原始表及裁决表。主汇总在该目录运行 \evidence{python 汇总.py}，规程校验和门槛单测可用 \evidence{python 汇总.py -{}-check}。文章导出程序以 Python 3.9.21 运行，教室预约程序以 Oracle JDK 25.0.4 编译运行。从各稿独立解析或实测页进入命令。论文源从同目录运行 \evidence{xelatex paper.tex} 两次。课堂转写只在原目录引用，实验材料保留作答所需的摘要和定位。
+
+\begin{enumerate}
+  \item NIST/SEMATECH. \href{https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm}{e-Handbook of Statistical Methods, Randomized block designs}.
+  \item ACM. \href{https://prod-www.acm.bloomreach.cloud/publications/policies/artifact-review-and-badging-current}{Artifact Review and Badging, Version 1.1}. 归档要求借鉴可核查的研究产物做法。
+  \item Oracle. \href{https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Clock.html}{Java SE 25 API, \texttt{Clock}} 与 \href{https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html}{\texttt{Instant}}.
+  \item Python Software Foundation. \href{https://docs.python.org/3.13/library/stdtypes.html#comparisons}{Python 文档，内置类型与比较}。实验运行版本见交付记录。
+  \item NUS-ISS. SWE5006 Mod 2 与 Mod 3 课件、工作坊与课堂录音转写。页码、段落及采用理由见配套的《SWE5006 实录与课件对照》。
+\end{enumerate}
+
+\end{document}

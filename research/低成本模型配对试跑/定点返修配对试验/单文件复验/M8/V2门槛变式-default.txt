@@ -1,0 +1,35 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab: 1
+
+--- V1 statement ---
+Rental Record for Alice
+  Regular One	2.00	1 days
+  Kids Five	4.50	5 days
+  New Three	9.00	3 days
+Amount owed is 15.50
+You earned 4 frequent renter points
+--- V2 statement ---
+Rental Record for Alice
+  Regular One	2.00	1 days
+  Kids Five	4.50	5 days
+  New Three	9.00	3 days
+Amount owed is 15.50
+You earned 4 frequent renter points
+--- V3 statement ---
+Rental Record for Alice
+  Regular One	2.00	1 days
+  Kids Five	4.50	5 days
+  New Three	9.00	3 days
+Amount owed is 15.50
+You earned 4 frequent renter points
+GOLDEN TEXT OK (V1==V2==V3, expected 15.50 / 4 points)
+Exception in thread "main" java.lang.AssertionError: V2 boundary NEW_RELEASE 2d: got
+Rental Record for Bob
+  B	6.00	2 days
+Amount owed is 6.00
+You earned 1 frequent renter points
+
+	at Lab.check(Lab.java:150)
+	at Lab.boundaryStatement(Lab.java:239)
+	at Lab.boundaryCases(Lab.java:219)
+	at Lab.main(Lab.java:338)

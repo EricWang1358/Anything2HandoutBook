@@ -1,0 +1,3 @@
+# Preserve archived files byte for byte so study checksums survive checkout.
+* -text
+*.pdf binary

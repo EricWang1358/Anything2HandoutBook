@@ -1,0 +1,24 @@
+javac -encoding UTF-8 Lab.java → 0
+java Lab  → 1
+
+b1Public=ACCEPTED orders=1
+PASS: B1 guest COD accepted
+PASS: B1 guest COD wrote exactly one order
+b2Guest=REJECTED orders=0
+PASS: B2 guest reservation rejected
+PASS: B2 guest wrote no order
+b2Member=ACCEPTED orders=1
+PASS: B2 member reservation accepted
+PASS: B2 member wrote exactly one order
+browse=[B1:PUBLISHED, B2:UNPUBLISHED] orders=0
+PASS: partner browse sees B1 and B2
+PASS: partner browse writes no order
+guestB1Card=REJECTED orders=0 calls=0
+PASS: B1 guest card rejected
+PASS: B1 guest card wrote no order
+PASS: B1 guest card did not call gateway
+acceptFirst=ACCEPTED orders=0 calls=1
+Exception in thread "main" Lab$CheckFailed: FAIL: accept-first returns declined
+	at Lab.check(Lab.java:149)
+	at Lab.runCorrectPath(Lab.java:197)
+	at Lab.main(Lab.java:236)

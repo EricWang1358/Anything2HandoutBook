@@ -1,0 +1,118 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab: 0
+
+=== Catalog browse ===
+all = [B1(PUBLISHED), B2(UNPUBLISHED)]
+publishedOnly = [B1(PUBLISHED)]
+publishedOnlyCount = 1
+--- guest cash B1 ---
+result = ACCEPTED(CASH_ORDER_SAVED)
+beforeOrders = 0
+afterOrders = 1
+delta = 1
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY]
+--- guest cash B2 ---
+result = REJECTED(UNPUBLISHED_CASH_ORDER)
+beforeOrders = 1
+afterOrders = 1
+delta = 0
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY]
+--- guest reserve B2 ---
+result = REJECTED(RESERVE_NEEDS_MEMBER)
+beforeOrders = 1
+afterOrders = 1
+delta = 0
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY]
+--- member reserve B2 ---
+result = ACCEPTED(RESERVATION_SAVED)
+beforeOrders = 1
+afterOrders = 2
+delta = 1
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY]
+--- own app cash B1 ---
+result = ACCEPTED(CASH_ORDER_SAVED)
+beforeOrders = 2
+afterOrders = 3
+delta = 1
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY]
+--- guest card B1 ---
+result = REJECTED(CARD_NEEDS_MEMBER)
+beforeOrders = 3
+afterOrders = 3
+delta = 0
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY]
+--- member card B1 accepted ---
+result = ACCEPTED(CARD_ORDER_SAVED)
+beforeOrders = 3
+afterOrders = 4
+delta = 1
+gatewayCallsBefore = 0
+gatewayCallsAfter = 1
+gatewayCallDelta = 1
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY, O4:B1:bookstore-web:M001:CARD]
+--- member card B1 accepted again ---
+result = ACCEPTED(CARD_ORDER_SAVED)
+beforeOrders = 4
+afterOrders = 5
+delta = 1
+gatewayCallsBefore = 1
+gatewayCallsAfter = 2
+gatewayCallDelta = 1
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY, O4:B1:bookstore-web:M001:CARD, O5:B1:bookstore-web:M001:CARD]
+--- member cash unknown B9 ---
+result = REJECTED(UNKNOWN_BOOK)
+beforeOrders = 5
+afterOrders = 5
+delta = 0
+gatewayCallsBefore = 2
+gatewayCallsAfter = 2
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = [O1:B1:bookstore-web:guest:CASH_ON_DELIVERY, O2:B2:bookstore-web:M001:CASH_ON_DELIVERY, O3:B1:own-app:M001:CASH_ON_DELIVERY, O4:B1:bookstore-web:M001:CARD, O5:B1:bookstore-web:M001:CARD]
+--- member card B1 gateway rejected ---
+result = REJECTED(GATEWAY_REJECTED)
+beforeOrders = 0
+afterOrders = 0
+delta = 0
+gatewayCallsBefore = 0
+gatewayCallsAfter = 1
+gatewayCallDelta = 1
+orderPresentAtRequest = false
+orders = []
+--- member card B2 gateway accepted ---
+result = REJECTED(CARD_NEEDS_PUBLISHED_BOOK)
+beforeOrders = 0
+afterOrders = 0
+delta = 0
+gatewayCallsBefore = 0
+gatewayCallsAfter = 0
+gatewayCallDelta = 0
+orderPresentAtRequest = false
+orders = []
+ALL_ASSERTIONS_PASSED

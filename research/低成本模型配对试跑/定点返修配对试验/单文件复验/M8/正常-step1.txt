@@ -1,0 +1,5 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab --step1: 0
+
+STEP1 BOUNDARY OK (new 2d via V1/V2 statement(), expected 6.00 / 2 points)
+STEP1 OK (V1==V2, got 15.50 / 4 points)

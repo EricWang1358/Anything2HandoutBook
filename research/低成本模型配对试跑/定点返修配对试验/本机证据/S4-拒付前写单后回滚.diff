@@ -1,0 +1,32 @@
+--- Lab.java
++++ Lab.java
+@@ -99,6 +99,11 @@
+             orders.add(new Order(id, bookId, source, memberId, method));
+         }
+ 
++        void undoLatestForProbe() {
++            orders.remove(orders.size() - 1);
++            next--;
++        }
++
+         int count() {
+             return orders.size();
+         }
+@@ -194,9 +199,17 @@
+                     return new DecideResult(Result.REJECTED, "CARD_NEEDS_PUBLISHED_BOOK");
+                 }
+ 
++                boolean early = gateway instanceof LocalGateway
++                        && ((LocalGateway) gateway).fixed == Result.REJECTED;
++                if (early) {
++                    store.add(bookId, source, memberId, method);
++                }
+                 gateway.observeRequest(store, store.count());
+                 Result paid = gateway.request(memberId, bookId);
+                 if (paid != Result.ACCEPTED) {
++                    if (early) {
++                        store.undoLatestForProbe();
++                    }
+                     return new DecideResult(Result.REJECTED, "GATEWAY_REJECTED");
+                 }
+                 store.add(bookId, source, memberId, method);

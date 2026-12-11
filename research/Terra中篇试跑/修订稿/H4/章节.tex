@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec, xcolor, hyperref, fancyvrb, tikz, enumitem, tabularx}
+\usetikzlibrary{arrows.meta,positioning}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{plain}
+\setlength{\parindent}{2em}\setlength{\parskip}{2pt}
+\DefineVerbatimEnvironment{code}{Verbatim}{fontsize=\small}
+\title{让书店架构随需求生长} \author{技术学习章节} \date{2026 年 12 月}
+\begin{document}\maketitle
+\noindent\textbf{读前。}你能读 Java 的类、方法和条件分支，能用 JDK 编译单文件。代码中若遇到陌生语法，先看第 \ref{prep} 节的短说明；它也解释如何在终端运行。\textbf{读完。}你能根据新需求找出行为边界、决定是否修改结构，并用本地实验检验一次决定。
+
+如果你会写一个方法，把顾客选中的书加入订单，就已经能实现一次简单购买。现在书店增加信用卡付款：支付失败时，这个方法是否仍会留下订单？只看“支持支付”的功能清单回答不了。我们将从一条可观察的购买行为出发，逐次引入新约束，记录结构在哪里够用、在哪里要变。
+
+\textbf{本章任务。}为书店设计并检查一条购买路径：普通顾客可购买已出版书并选择货到付款；未出版书只允许会员预订；会员可选择信用卡，支付被拒绝时不得产生订单。成功的证据是程序输出的状态和订单数，而不是某个框架名称。
+
+课件中的书店需求与迭代顺序见 Tan Lee Chiang, \textit{Agile Software Architecture and Design}, PDF 第 17、20--34 页。本章的书号、价格、结果文本、内存存储和支付规则是为学习而设，并非课件声称的生产实现。
+
+\section{准备：读懂并运行示例}\label{prep}
+配套文件 \texttt{Bookshop.java} 可直接复制；本章末尾也刊载了完整源码。JDK 25 下，在存放文件的目录运行：
+\begin{code}
+javac -encoding UTF-8 -d . Bookshop.java
+java Bookshop
+java Bookshop old
+java Bookshop new
+\end{code}
+第二条运行逐项检查；后两条分别对旧、新实现运行相同拒付验收，旧实现退出码为 1，新实现为 0。为了不在源码目录留下编译文件，也可把 \texttt{-d .} 换成一个已存在的临时目录，并用 \texttt{java -cp 临时目录 Bookshop} 运行。
+Java 的 \texttt{record} 可看作携带具名数据的简洁类型；例如 \texttt{Book} 有书号、标题和是否出版，\texttt{b.id()} 读取书号。\texttt{List.of} 构造固定内容的列表，\texttt{ArrayList} 用于追加订单。\texttt{stream().filter(...).toList()} 返回符合条件的项目；\texttt{orElse(null)} 表示查不到就取空值，后面的条件负责拒绝。\texttt{interface Gateway} 声明一次收费需要返回布尔值；\texttt{cents -> false} 是一个固定返回失败的实现。这里它只是可控的本地替身，不联网。
+
+\section{从购买行为画出第一条边界}\label{first}
+顾客选择书 B1，采用货到付款。我们约定收到请求后先核查书号，再核查是否允许购买和支付方式，最后记录订单。成功返回 \texttt{ACCEPTED CASH}，订单数增加一。这里的“订单”只是内存列表中的一个书号，程序结束即消失；它不是配送、收款或持久化的证明。
+
+先判断：如果 B2 尚未出版，访客能否用货到付款绕过预订限制？答案先不要看代码，写下状态和订单数变化。第 \ref{member} 节会给出确认。
+
+为这个规模，只用一个 \texttt{Store} 就能把目录查询和订单规则跑通。架构关注组件怎样组织、怎样通信以及受什么约束；即使代码只有一个类，也可以明确这些职责（来源：课件 PDF 第 5 页）。现在不需要为了假想流量部署数据库或拆服务；这不是说它们永远不需要。
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm, every node/.style={font=\small}, box/.style={draw,rounded corners,minimum width=25mm,minimum height=9mm}, >=Latex]
+\node[box] (a) {顾客请求}; \node[box,right=of a] (b) {规则检查}; \node[box,right=of b] (c) {内存订单};
+\draw[->] (a)--(b); \draw[->] (b)--node[above]{通过}(c); \draw[->] (b) -- ++(0,-.8) node[below]{拒绝：不写订单};
+\end{tikzpicture}
+\end{center}
+\noindent 图 1：货到付款路径。问题：拒绝发生在哪里，是否已经写入订单？箭头表示执行方向，不表示网络连接。
+
+\section{会员预订：沿用上一步，增加一个分岔}\label{member}
+现在拿第 \ref{first} 节的订单路径处理 B2。需求允许会员提前订购未出版书（课件 PDF 第 17、23--25 页），但没有给出本地程序的全部业务细节。本章约定：只有会员可以订购 B2；B1 对会员和访客都开放。预订是否要扣库存、何时交货均不在这次验收中。
+
+两个输入只改会员身份，其余相同。先前的问题答案是：访客被拒绝，订单数不变。程序中的条件位于写入之前：
+\begin{code}
+if (!b.published() && !member)
+    return new Result("REJECTED", "members only");
+\end{code}
+在示例主程序中，先成功记录 B1，故处理 B2 访客时已有订单数为 1；拒绝后仍为 1。接着会员订 B2，订单数变为 2。这里数字是列表总量，不是某一订单的编号。
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},box/.style={draw,rounded corners,align=center,minimum width=54mm,minimum height=19mm}]
+\node[box] (a) at (0,0) {时点 A：B2，访客\\检查失败；订单数 1};
+\node[box] (b) at (8,0) {时点 B：B2，会员\\检查通过；订单数 2};
+\draw[-{Latex}] (a)--node[above]{下一次请求}(b);
+\end{tikzpicture}
+\end{center}
+\noindent 图 2：两次请求按先后执行；图中数字可由第 \ref{run} 节输出核对。访客请求不是把 B2 加入后又撤销，而是在首个不满足的条件处直接返回。
+
+
+\section{让其他应用复用行为，而不是复用页面}\label{reuse}
+上一节产出了一个可调用的订单方法和目录查询方法。课件随后提出其他书店应用使用购买功能，再提出合作伙伴网站使用选书和筛选功能（PDF 第 26--31 页）。Sprint 3 的要求是让书店自家其他应用使用购买功能；课件未规定其调用是否同进程。Sprint 4 是另一需求：向合作伙伴应用开放选书和筛选。
+
+作为本章单独设定的对照，假设现在只在同一进程增加第二个界面，它可以调用同一个 \texttt{Store}。这时直接复用方法即可。若合作伙伴在自己的服务器上运行，Java 对象引用不能直接跨进程使用；需另定网络接口、数据格式、认证和错误约定。课件在该迭代引入 REST 服务；它是对其场景的一种选择，不是所有调用都必须采用 REST。
+\begin{center}
+\begin{tikzpicture}[node distance=7mm,every node/.style={font=\small},box/.style={draw,rounded corners,align=center,minimum width=27mm,minimum height=10mm}, >=Latex]
+\node[box](page){书店界面}; \node[box,right=of page](svc){目录规则}; \node[box,right=of svc](data){书目};
+\node[box,below=of page](partner){伙伴应用}; \node[box,right=of partner](api){网络接口};
+\draw[->](page)--(svc); \draw[->](svc)--(data); \draw[->](partner)--(api); \draw[->](api)--(svc);
+\end{tikzpicture}
+\end{center}
+\noindent 图 3：增加伙伴入口后，两条路径共享目录规则。图是目标职责视图；本章程序只实现其中的进程内查询，不含界面和网络接口。
+
+\textbf{取舍。}如果接口需求尚不存在，提前设计认证、版本和部署会增加维护成本；但一旦伙伴必须独立调用，只复制页面或暴露内存对象无法满足边界。此时应明确查询参数与响应、错误、访问权限，再实现并验证接口。测试至少区分“本地查询正确”和“伙伴通过网络成功调用”；前者不能替代后者。本章的 \texttt{search} 只证明前者。
+
+\section{信用卡：把外部变化放到明确边界}\label{payment}
+接着沿用第 \ref{first} 节的订单路径和第 \ref{prep} 节解释的 \texttt{Gateway} 接口：接口规定收费方法返回真假，固定结果的实现使测试可重复。课件在新的迭代加入注册用户信用卡支付以及支付网关（PDF 第 32--34 页）。为了检验失败分支，本章把信用卡限制为会员，并规定网关拒绝时不能留订单。这些是教学验收，不是课件对真实支付流程的完整规定。
+
+先看一个会出错的顺序：先追加 B1，再请求网关。两个命令各新建空的 Store，以会员、B1、CARD 和固定拒绝替身执行旧、新路径。它们共用同一个 check：检查状态、详情和订单增量。先预测哪一次会失败，再运行第 \ref{prep} 节的两个命令：
+\begin{code}
+java Bookshop old
+java Bookshop new
+\end{code}
+实测旧路径退出 1，新路径退出 0；以下摘出旧异常的关键信息和新路径的完整一行：
+\begin{code}
+decline: got REJECTED payment declined added=1
+PASS decline REJECTED payment declined added=0
+\end{code}
+第一行是 old 异常消息的摘录（实际还有异常类型与堆栈），第二行来自 new。check 同时断言状态、详情和本次新增数；只检查其中一项不够。
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},box/.style={draw,rounded corners,align=center,minimum width=55mm,minimum height=20mm}]
+\node[box] (a) at (0,0) {旧顺序\\写订单 $\to$ 支付被拒\\订单数从 0 变 1};
+\node[box] (b) at (7,0) {新顺序\\支付被拒 $\to$ 返回\\订单数保持 0};
+\end{tikzpicture}
+\end{center}
+\noindent 图 4：同一初始状态和同一拒绝结果下比较顺序。这里只比较本地列表；真实网关和数据库之间不能由这个图证明原子性。
+
+修正后的关键代码先调用可替换的 \texttt{Gateway}，得到拒绝就返回；只有通过全部检查后才追加订单：
+\begin{code}
+if (payment.equals("CARD") && !gateway.charge(2500))
+    return new Result("REJECTED", "payment declined");
+orders.add(id);
+return new Result("ACCEPTED", payment);
+\end{code}
+接口把“要求收费并取得结果”与某个网关的实现分开。固定返回 \texttt{false} 或 \texttt{true} 的替身使两次验证可重复。这个抽象也有成本：必须定义失败、超时和调用契约，并维护实现；没有信用卡需求时引入它可能只是额外复杂度。
+
+本例故意同步完成调用，且只模拟成功或拒绝。真实系统还需处理超时后结果未知、重复请求、支付成功而保存失败、退款或对账等情况；“先收费再保存”本身并不保证跨系统一致。需要真实网关沙箱、持久化和故障注入的集成验证后才能声称覆盖这些情况。
+
+\section{实跑：同一份产物的成功和失败}\label{run}
+在 JDK 25 下运行第 \ref{prep} 节的无参数命令，实际输出：
+\begin{code}
+PASS search B1
+PASS cash ACCEPTED CASH added=1
+PASS advance-guest REJECTED members only added=0
+PASS advance-member ACCEPTED CASH added=1
+PASS card-decline REJECTED payment declined added=0
+PASS card-accept ACCEPTED CARD added=1
+\end{code}
+每行分别检查对应状态、详情和该次订单数增量；搜索另行检查 B1。任一检查失败抛出异常并退出非零。这比只检查最后总数更能定位问题。所有测试仍在同一进程执行，不证明 HTTP、安全、数据库或网关集成。
+
+\subsection{短练：只改一个条件}\label{short}
+上面的信用卡批准例子以会员、B1、CARD 和固定接受替身执行。现在从全新空 Store 开始，保持 B1、CARD 和固定接受替身，只把会员改为访客。先写状态、详情和订单增量，再到第 \ref{shortanswer} 节核对。先不要看第 \ref{answers} 节的综合题解。
+
+\section{什么时候继续改结构？}\label{decision}
+每次变化先写一个可观察的例子，再问：现有职责能否在不改变已通过行为的情况下满足新例子？若能，先保留并测试；若不能，找首个分歧，再决定把哪个职责移到哪里。课件将初始构想、迭代反馈和模型细化连在一起，并强调模型应足以沟通与验证，而非越详细越好（PDF 第 13--15 页）。
+
+本章的三个判断相互有关：会员规则沿用订单路径增加条件；伙伴跨进程调用要求新的入口；信用卡失败要求明确支付边界和写入顺序。把这些变化都提前实现会提高准备成本，完全不留边界又会使现实变化难以定位。判断取决于需求与约束，不存在固定的架构图大小。
+
+课件把改一处牵动许多部分称为刚性，把改动意外破坏其他部分称为脆弱（PDF 第 39 页）。可把它们当作调查信号：记录一次具体变更涉及哪些位置、旧验收是否仍通过，再决定是否重构；不能仅凭类的数量判定设计好坏。重构后重跑货到付款和会员预订，才知道既有行为是否保留。
+
+\subsection{从课件的中间状态做决定}
+下表是对原课件方案文字的整理，不是本章程序已实现的组件。页码为课件 PDF 实际页序。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline
+时点 & 已明确的要求与方案 & 对下一步的判断 \\ \hline
+初始设想 & p18--19：React、Spring 服务与认证、JPA 等构成蓝图 & 先有方向，不等于首轮都要交付 \\ \hline
+Sprint 1 & p21：删去 React、认证及 Spring Services 业务对象，采用 HTML/CSS/JS/Thymeleaf；保留 Spring 和 JPA & 公共浏览与货到付款先用较简单入口 \\ \hline
+Sprint 2 & p24：新增会员与预订，引入 Spring Security 认证 & 身份资格成为新约束，须验证入口和业务规则 \\ \hline
+Sprint 3 & p27：其他自家应用购买；方案换回 React 与 Spring Services & 复查界面和业务职责，课件未指定调用位置 \\ \hline
+Sprint 4--5 & p30、33--34：伙伴浏览增加 REST；信用卡增加支付网关 & 分别验证网络接口与支付边界 \\ \hline
+\end{tabularx}
+\end{center}
+这是课件的迭代叙事，不是这些技术在任何项目都必须按此顺序出现。Sprint 1 删除蓝图中部分组件是有条件的简化；Sprint 2 和 3 又因新要求改变方案。遇到新需求时，先识别新增入口、身份或外部依赖，再拿旧验收确认现有行为。
+
+\subsection{短练答案}\label{shortanswer}
+\texttt{REJECTED members only}，订单增量 0：B1 存在，但访客不能选择 CARD，在调用网关和写订单之前返回。\hyperref[short]{返回短练}。
+
+\subsection{把一句需求变成可判定的例子}
+“会员可以预订”还不足以决定程序的每一步。先问业务方：预订对象必须尚未出版吗？已经出版的书能否购买？拒绝预订时有没有其他副作用？本章为便于操作，明确会员可订 B2，访客不可订；对已出版的 B1 两者均可购买。把答案和例子一起保存，下一次改规则才知道哪些行为发生了变化。
+
+例如会员和访客都查得到 B2，并不自动意味着两者都能订购。\texttt{search} 返回目录中标题匹配的书，\texttt{order} 再检查购买资格。查询与购买是两个不同的动作：隐藏目录、允许看但禁止预订、开放预订都是可能的业务决定。本章选择第二种，不把它扩展成全部书店的规则。
+
+先列可观察的例子，再决定模型中需要哪些字段。\texttt{published} 表达出版状态，\texttt{member} 表达本次请求中传入的资格；示例没有登录系统，因此不能证明这个资格真的属于发起请求的人。真实系统还要确定谁能修改这些数据、资格从哪里取得以及认证失败的反馈。
+
+\textbf{核对点。}若需求变为访客也可预订，首先更新访客订 B2 的例子为接受，然后修改相应条件并重跑。还应检查会员订购和已出版书购买没有因改动受损。仅仅删掉条件而不改验收，会让团队不知道规则究竟是变了还是被破坏。
+\subsection{从调用顺序看支付的边界}
+本地例子中的 \texttt{Gateway} 接收以分为单位的金额并返回真假；\texttt{2500} 是固定的教学价格。\texttt{false} 表示已知拒绝，\texttt{true} 表示已知接受。程序没有保存交易号，也没有模拟超时；因此不能把没有返回解释成拒绝。
+
+考虑一个未在程序中实现的情境：外部服务已经收费，响应在路上丢失。书店此时不知道是否收费。若立即重新收费，可能产生重复扣款；若立即当作失败，也可能留下已收费而无订单的顾客。讨论设计时应把“结果未知”列为独立状态，约定如何查询、重试、对账及处理人工介入；还要在目标网关实际协议下验证。这个情境解释了为什么本地布尔替身虽可验证分支，却不能证明生产支付可靠。
+
+同样，订单持久化与外部支付分属不同系统时，仅仅改变两行代码的先后不能把它们变成同一个事务。可以先画出“接到请求、发起支付、得到结果、记录订单”的时序，再对每个边界询问进程中断时留下什么证据。是否需要待确认订单、幂等标识或补偿操作，应由具体协议和业务验收决定。
+
+\textbf{成本对照。}如果只需货到付款的内存演示，维护这些支付状态没有现实收益；如果接入真实信用卡，忽略未知结果可能造成资损。约束变化改变了值得付出的设计成本。
+\subsection{把验证分成三个层次}
+\textbf{方法层。}运行本章程序，固定书目、会员标记和网关结果，检查状态与列表大小。它回答“给定输入时，这段本地规则怎样执行”。本章实测覆盖这个层次，读者也可修改输入重跑。
+
+\textbf{接口层。}实现伙伴查询入口后，从独立进程发送约定请求，检查响应内容、拒绝非法请求的结果和权限。单独运行 \texttt{search} 无法证明序列化、路由和认证。若接口尚未实现，诚实记录未验证，而不是用方法测试代替。
+
+\textbf{跨系统层。}接入支付网关测试环境和真实的持久化组件，覆盖接受、拒绝、超时、重复请求及故障恢复；检查支付记录与订单记录是否符合业务约定。替身有助于快速重现分支，但只有针对真实协议的验证才能支持集成结论。测试环境的通过也仍有范围，需要列出版本和故障条件。
+
+每一层的验收应包含输入、预期、实际结果和环境。先记录失败，再改代码并用同一条件复跑；这样可以辨认修复是否针对原问题。接下来练习要求你用相同方式辨认行为、设计边界并修改一次输入。
+\clearpage
+\section{练习：先独立作答}\label{questions}
+每题先按题面输入预测，再运行或列出可观察检查；请在阅读第 \ref{answers} 节之前写出答案。满分 10 分，每题都要求解释依据；实作可在源码副本上完成。
+\begin{enumerate}[leftmargin=*]
+\item （2 分）新建空 \texttt{Store}，访客订 B2 并选择货到付款。写出状态、订单数和第一处分岔。
+\item （3 分）分别新建空 Store，会员订 B1，用固定拒绝的网关，运行前预测状态与新增数。运行 old 和 new 后，比较旧版 \texttt{oldCard} 与新版 \texttt{order} 的状态和订单数；说明哪条验收能区分二者。
+\item （3 分）初态沿用本章目录，伙伴要求从自己的服务器按标题查书。先预测现有本地程序能证明什么。说明本章哪项现有行为可复用、要新增的边界，以及一个当前程序无法证明的验收。
+\item （2 分）在干净源码副本中，将 suite 的 card-decline 行 \texttt{c -> false} 改为 \texttt{c -> true}，其他内容不变。先预测该检查的输出或异常和退出结果，再编译运行并记录；解释异常原因，并写出若改成批准场景应期待的状态、详情和增量。
+\end{enumerate}
+\clearpage
+\section{解答与检查点}\label{answers}
+\textbf{1.} 返回 \texttt{REJECTED members only}，订单数 0。书号存在，首次不满足的条件是未出版且非会员。状态和数值各 0.5 分，分岔 1 分。
+
+\textbf{2.} 两者均返回 \texttt{REJECTED payment declined}。旧版订单数 1，新版为 0；因此必须同时检查拒绝和没有新增订单。状态 1 分、两种计数 1 分、区分依据 1 分。
+
+\textbf{3.} 可复用 \texttt{search} 的标题匹配逻辑；新增网络入口并约定参数、结果、认证及错误。伙伴从另一服务器请求并收到正确结果需要网络集成验收，现有本地方法调用不能证明。三点各 1 分。
+
+\textbf{4.} 此调用得到 \texttt{ACCEPTED CARD added=1}，但检查仍期待拒绝、支付被拒和增量 0，于是抛出 \texttt{AssertionError: card-decline: got ACCEPTED CARD added=1}，退出 1。实际异常和退出结果 1 分；解释期望与实际不符 0.5 分；新场景预期 \texttt{ACCEPTED}、\texttt{CARD}、增量 1 共 0.5 分。标签仍叫 decline，应在有意改变测试时一并更名并修改预期。
+
+\section{源码清单与来源}\label{source}
+后页给出完整的 \texttt{Bookshop.java}，按原样保存后使用第 \ref{prep} 节命令。示例只有一个文件，测试替身以 lambda 写在调用处。课件来源：Tan Lee Chiang, \textit{Agile Software Architecture and Design}, SWE5006 Mod3, \textit{04 Agile Architecture v1.83}；页码按 PDF 物理页编号。本章图和代码为教学改写，非课件原图与生产代码。
+\clearpage
+\VerbatimInput[fontsize=\small,firstline=1,lastline=27]{Bookshop.java}
+\clearpage
+\VerbatimInput[fontsize=\small,firstline=28,lastline=54]{Bookshop.java}
+\clearpage
+\VerbatimInput[fontsize=\small,firstline=55]{Bookshop.java}
+\end{document}
+

@@ -1,0 +1,5 @@
+编号	模型	正文结束原因	PDF页码	输入token	输出token	额度计量	额外扣款	两次请求秒数
+D5	deepseek-v4.1-flash	stop	11	3423	7408	0.00570153	0	70.922
+H8	hy4-flash	stop	11	3161	6576	0.00120031	0	43.981
+R6	hy4-flash	stop	18	3228	9577	0.00170909	0	56.676
+S2	deepseek-v4.1-flash	stop	12	3116	7675	0.00590625	0	67.266

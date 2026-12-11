@@ -1,0 +1,6 @@
+javac: 0
+java: 1
+
+Exception in thread "main" java.lang.IllegalArgumentException: days must be positive
+	at Lab$Rental.<init>(Lab.java:32)
+	at Lab.main(Lab.java:268)

@@ -1,0 +1,36 @@
+--- Lab.java
++++ Lab.java
+@@ -97,6 +97,11 @@
+         void add(String bookId, String source, String memberId, PayMethod method) {
+             String id = "O" + next++;
+             orders.add(new Order(id, bookId, source, memberId, method));
++        }
++
++        void undoLatestForProbe() {
++            orders.remove(orders.size() - 1);
++            next--;
+         }
+ 
+         int count() {
+@@ -204,6 +209,11 @@
+             if (method == PayMethod.CARD) {
+                 if (book.state != BookState.PUBLISHED) {
+                     return new DecideResult(Result.REJECTED, "CARD_NEEDS_PUBLISHED_BOOK");
++                }
++                boolean early = gateway instanceof LocalGateway
++                        && ((LocalGateway) gateway).fixed == Result.REJECTED;
++                if (early) {
++                    store.add(bookId, source, memberId, method);
+                 }
+                 boolean presentAtRequest = sameOrderPresent(
+                         bookId, source, memberId, method);
+@@ -216,6 +226,9 @@
+                             + ":" + method);
+                 }
+                 if (paid != Result.ACCEPTED) {
++                    if (early) {
++                        store.undoLatestForProbe();
++                    }
+                     return new DecideResult(Result.REJECTED, "GATEWAY_REJECTED");
+                 }
+                 store.add(bookId, source, memberId, method);

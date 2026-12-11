@@ -1,0 +1,294 @@
+\documentclass[a4paper,UTF8,11pt,fontset=none]{ctexart}
+\usepackage[margin=22mm,top=19mm,bottom=23mm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyvrb}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\setCJKmainfont[BoldFont={Microsoft YaHei}]{SimSun}
+\setCJKmonofont{Microsoft YaHei}
+
+\definecolor{ink}{HTML}{192B32}
+\definecolor{muted}{HTML}{40545C}
+\definecolor{teal}{HTML}{17645C}
+\definecolor{line}{HTML}{C3D2D1}
+\definecolor{paper}{HTML}{F0F5F4}
+\hypersetup{
+  unicode, colorlinks, linkcolor=teal, urlcolor=teal,
+  pdftitle={复制二维数组后，改动会传到哪里？}, pdflang={zh-CN}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.17}
+\raggedbottom
+\color{ink}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\fancyfoot[L]{\small\color{muted}Java 数组\enspace /\enspace 复制二维数组}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\urlstyle{same}
+
+\newcommand{\pagehead}[2]{%
+  {\small\bfseries\color{teal}#1\par}
+  \vspace{1pt}
+  {\fontsize{25}{33}\selectfont\bfseries\raggedright #2\par}
+  \vspace{5pt}%
+}
+\newcommand{\sectionhead}[1]{\par\smallskip{\large\bfseries #1\par}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tagline}[2]{\textbf{\color{teal}#1}\quad #2\par}
+\newsavebox{\paperboxcontents}
+\newenvironment{paperbox}{%
+  \par\begingroup\setlength{\fboxsep}{9pt}%
+  \begin{lrbox}{\paperboxcontents}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \colorbox{paper}{\usebox{\paperboxcontents}}\par\endgroup
+}
+\fvset{fontsize=\small,baselinestretch=1.07,formatcom=\color{ink},xleftmargin=5pt}
+
+\tikzset{
+  reference/.style={-{Latex[length=2.05mm,width=1.55mm]},draw=muted,line width=0.68pt},
+  changed reference/.style={reference,draw=teal,line width=1.1pt,dash pattern=on 3.2pt off 1.8pt},
+  array/.style={draw=muted,line width=0.55pt,rounded corners=1pt,fill=paper},
+  new outer/.style={array,draw=teal,line width=1.35pt},
+  cell/.style={draw=muted,line width=0.55pt,fill=white},
+  written cell/.style={cell,draw=teal,line width=1.35pt},
+  object name/.style={font=\ttfamily\bfseries,text=ink},
+  array text/.style={font=\small\ttfamily,text=ink},
+}
+\newcommand{\rowobject}[5]{%
+  \draw[array] (6.52,#1-0.24) rectangle (9.18,#1+0.24);
+  \node[object name] at (6.9,#1) {#2};
+  \draw[#5] (7.32,#1-0.24) rectangle (8.25,#1+0.24);
+  \draw[cell] (8.25,#1-0.24) rectangle (9.18,#1+0.24);
+  \node[array text] at (7.78,#1) {#3};
+  \node[array text] at (8.71,#1) {#4};
+}
+% The outer arrays sit on opposite sides so inbound references remain distinct.
+\newcommand{\seatstate}[1]{%
+  \begin{tikzpicture}[x=0.97cm,y=0.81cm,baseline]
+    \path[use as bounding box] (0,0) rectangle (16.00,2.82);
+    \node[object name] at (1.10,0.99) {original};
+    \node[object name] at (14.90,0.99) {trial};
+    \draw[reference] (2.20,0.99) -- (2.52,0.99);
+    \draw[reference] (13.79,0.99) -- (13.18,0.99);
+    \draw[array] (2.52,0.22) rectangle (4.65,1.76);
+    \ifnum#1=1
+      \draw[new outer] (11.05,0.22) rectangle (13.18,1.76);
+    \else
+      \draw[array] (11.05,0.22) rectangle (13.18,1.76);
+    \fi
+    \draw[line] (2.52,0.99) -- (4.65,0.99);
+    \draw[line] (11.05,0.99) -- (13.18,0.99);
+    \node[object name] at (3.59,2.12) {X};
+    \node[object name] at (12.12,2.12) {Y};
+    \node[array text] at (3.59,1.39) {[0]};
+    \node[array text] at (3.59,0.59) {[1]};
+    \node[array text] at (12.12,1.39) {[0]};
+    \node[array text] at (12.12,0.59) {[1]};
+    \draw[reference] (4.65,1.39) -- (6.52,1.39);
+    \draw[reference] (4.65,0.59) -- (6.52,0.59);
+    \draw[reference] (11.05,0.59) -- (9.18,0.59);
+    \ifcase#1\or
+      \rowobject{1.39}{R0}{11}{12}{cell}
+      \draw[reference] (11.05,1.39) -- (9.18,1.39);
+    \or
+      \rowobject{1.39}{R0}{\textbf{99}}{12}{written cell}
+      \draw[reference] (11.05,1.39) -- (9.18,1.39);
+    \or
+      \rowobject{1.39}{R0}{99}{12}{cell}
+      \rowobject{2.42}{R2}{31}{32}{cell}
+      \draw[changed reference] (11.05,1.39) -- (10.14,1.39)
+        -- (10.14,2.42) -- (9.18,2.42);
+    \fi
+    \rowobject{0.59}{R1}{21}{22}{cell}
+  \end{tikzpicture}%
+}
+\newcommand{\stepfigure}[4]{%
+  \smallskip
+  {\bfseries #2}\hfill{\code{#3}}\par
+  {\centering\seatstate{#1}\par}
+  #4\par
+  \vspace{3pt}%
+  {\color{line}\hrule height 0.45pt}\par
+}
+\newcommand{\answerlines}{%
+  \par\vspace{2pt}
+  \noindent\textcolor{line}{\rule{\linewidth}{0.45pt}}\par\vspace{4pt}
+  \noindent\textcolor{line}{\rule{\linewidth}{0.45pt}}\par
+}
+
+\begin{document}
+\hypertarget{opening}{}
+\pdfbookmark[1]{导读与主例}{opening-bookmark}
+\pagehead{Java 数组}{复制二维数组后，改动会传到哪里？}
+
+\tagline{读前}{会用下标读写 \code{int[]}、调用方法，并用 JDK 25 编译和运行单文件程序，就可以直接读正文。刚接触二维数组或引用比较，跟读下面的解释即可。}
+\tagline{补读}{拿不准一维下标或运行命令，先看本页的 \hyperlink{setup}{用法速查}。}
+\tagline{读完}{能根据一条赋值判断原表是否会随试排一起改变，并用输出验证。}
+
+\sectionhead{留一份原表来对照}
+一行座位号用 \code{int[]} 就能存。换第一个座位号时，给下标 \code{0} 赋值即可。现在有两行座位号，试排后还要拿原表来对照。直接改原表就丢了对照，所以先用 \code{clone()} 做一份试排表，再看改一个数字和换掉整行会各自留下什么。
+
+\textbf{读代码时先分清两层。} 数组是对象。引用可以看作指向对象的箭头。初始表里，\code{\{\{11, 12\}, \{21, 22\}\}} 的两组内层花括号各建一行。\code{original} 指向外层 \code{int[][]}，外层每一格存一条指向 \code{int[]} 的引用。\code{original[0]} 找到第一行，\code{original[0][0]} 再从这一行取第一个数字。
+
+本例用 \code{==} 比较引用。同指一个对象得到 \code{true}，指向不同对象得到 \code{false}。\par
+\code{new int[]\{31, 32\}} 创建含这两个数字的一行。\code{println} 每次打印一行，\code{+ " " +} 把两项用空格隔开。类声明和 \code{main} 入口照抄即可。
+
+\sectionhead{主例\enspace \texttt{SeatCopy.java}\hfill
+  \normalfont\small\hyperlink{states}{查看第 2 页的状态图}}
+\begin{minipage}[t]{0.75\linewidth}
+  \VerbatimInput[frame=leftline,rulecolor=\color{line}]{SeatCopy.java}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.21\linewidth}
+  \vspace{3pt}
+  \begin{paperbox}
+    {\small\bfseries JDK 25.0.4 实测\par}
+    \begin{Verbatim}[xleftmargin=0pt]
+false
+true
+99 99
+99 31
+false
+true
+\end{Verbatim}
+  \end{paperbox}
+\end{minipage}
+
+\hypertarget{setup}{}
+\sectionhead{用法速查}
+\noindent
+\begin{minipage}[t]{0.44\linewidth}
+{\small\bfseries 运行主例\par}
+把主例存成 \code{SeatCopy.java}。在文件所在目录依次运行下面两条命令。
+\begin{Verbatim}
+javac SeatCopy.java
+java SeatCopy
+\end{Verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}
+{\small\bfseries 复习一维下标\par}
+暂时把 \code{main} 花括号内的代码换成下面三句，运行应看到 \code{99}，再恢复主例。
+\begin{Verbatim}
+int[] row = {11, 12};
+row[0] = 99;
+System.out.println(row[0]);
+\end{Verbatim}
+\end{minipage}
+
+\newpage
+\hypertarget{states}{}
+\pdfbookmark[1]{按三条语句追踪对象}{states-bookmark}
+\pagehead{主例推演}{按三条语句追踪对象}
+
+三幅图按主例的执行顺序排列。外层对象 \code{X}、\code{Y} 的方框中列出下标，箭头指向该格所引用的行。\code{R0}、\code{R1}、\code{R2} 各代表一个行数组，右侧两格是行里的数字。每幅图都沿用这些标号。
+
+\stepfigure{1}{A 后，外层多了一个对象}{int[][] trial = original.clone();}{%
+  粗框标出 \code{clone()} 返回的新外层 \code{Y}。\code{trial} 指向 \code{Y}，新外层的两格复制了原来的行引用。先比较两个外层，再比较第一行，依次得到 \code{false} 和 \code{true}。}
+
+\stepfigure{2}{B 后，两边读到同一个新数字}{trial[0][0] = 99;}{%
+  先沿 \code{Y} 的第 0 格找到 \code{R0}，再写入它的第一个数字，见粗框。沿 \code{X} 的第 0 格也会读到这个数字，所以打印 \code{99 99}。}
+
+\stepfigure{3}{C 后，试排表的第一行改指新对象}{trial[0] = new int[]\{31, 32\};}{%
+  虚线标出 \code{Y} 的第 0 格改指 \code{R2}。\code{X} 的第 0 格仍指向保留了 \code{99} 的 \code{R0}，所以打印 \code{99 31}。再比较两表的第一行和第二行，依次得到 \code{false} 和 \code{true}。}
+
+\sectionhead{要保留某行的原座位号}
+数组的 \code{clone()} 新建同类型、同长度的数组，复制调用时的各个元素值。外层的元素是行引用，复制后仍共用行，这叫\textbf{浅复制}。行数组 \code{int[]} 的元素是整数。试排时可以先复制要改的那一行，把新行放入试排表，再改座位号。本例每行恰好有两个数字，Java 允许各行长度不同。
+
+\newpage
+\hypertarget{exercise}{}
+\pdfbookmark[1]{迁移题：先改还是先复制}{exercise-bookmark}
+\pagehead{迁移题}{先改还是先复制？}
+
+同一张两行座位表要做两次试排。每次都从代码中的初始表开始，第二次只交换 P、Q 两条语句的位置，打印语句和其余代码照旧。先在纸上推演两次，再用程序验证。
+
+\sectionhead{题目\enspace \texttt{SeatTransfer.java}}
+\VerbatimInput[frame=leftline,rulecolor=\color{line}]{SeatTransfer.java}
+
+\sectionhead{作答要求}
+\textbf{1. 写出两次运行各自的四行输出。} 分别按两种顺序推演，把每次的四行输出依次写在下面。说明两次第一行输出的依据。
+
+\noindent
+\begin{minipage}[t]{0.463\linewidth}
+  {\small\bfseries 原顺序\enspace P 在 Q 前\par}
+  \answerlines\answerlines
+\end{minipage}\hfill
+\begin{minipage}[t]{0.463\linewidth}
+  {\small\bfseries 交换后\enspace Q 在 P 前\par}
+  \answerlines\answerlines
+\end{minipage}
+
+\medskip
+\textbf{2. 解释哪次运行让原表第一行的第一个数字变成 90。}
+说清 P 执行时两表的第一行分别指向哪里、Q 复制的是怎样的一行。再判断两次运行中 S 是否会影响原表，说明依据。
+
+\answerlines
+
+\medskip
+作答后可将程序存成 \code{SeatTransfer.java}，在文件所在的目录依次运行下面的命令。交换 P、Q 后重跑两条命令。核对见\hyperlink{solution}{第 4 页题解}。
+\begin{Verbatim}
+javac SeatTransfer.java
+java SeatTransfer
+\end{Verbatim}
+
+\newpage
+\hypertarget{solution}{}
+\pdfbookmark[1]{题解：先改还是先复制}{solution-bookmark}
+\pagehead{题解}{一行座位在何时分开？}
+
+\sectionhead{两次运行的输出}
+\noindent
+\begin{minipage}[t]{0.463\linewidth}
+  \begin{paperbox}
+    {\small\bfseries 原顺序\enspace P 在 Q 前\par}
+    \begin{Verbatim}[xleftmargin=0pt]
+false
+90 12
+90 91
+80 80
+\end{Verbatim}
+  \end{paperbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.463\linewidth}
+  \begin{paperbox}
+    {\small\bfseries 交换后\enspace Q 在 P 前\par}
+    \begin{Verbatim}[xleftmargin=0pt]
+false
+11 12
+90 91
+80 80
+\end{Verbatim}
+  \end{paperbox}
+\end{minipage}
+
+\smallskip
+两次输出均在 JDK 25.0.4 上实测。第一行比较两个行引用，第二、三行分别打印原表和试排表的第 0 行，第四行打印两张表第 1 行的第一个数字。
+
+\sectionhead{从 P、Q 的执行顺序推回去}
+\tagline{P 先执行}{两张表的第 0 格还指向同一行。P 把共享行写成 \code{[90, 12]}，Q 随后复制了这两个数字，让试排表改指新行。此刻两行内容相同，引用比较仍打印 \code{false}。R 沿试排表改新行，原表保留 \code{[90, 12]}。}
+\tagline{Q 先执行}{Q 复制的是 \code{[11, 12]}，试排表先换到了新行。比较这两行的引用同样得到 \code{false}。P 和 R 都写新行，最后试排表是 \code{[90, 91]}，原表仍是 \code{[11, 12]}。}
+\tagline{第二行}{Q 只更换试排表第 0 格的引用。两表第 1 格仍指向同一行，S 把那一行的第一个数字写成 \code{80}，两边都读到 \code{80}。}
+
+如果两次都答原表第一行是 \code{[11, 12]}，就回到 \hyperlink{states}{第 2 页 B 后的图}。写进共享行里的数字会留下来。等到换引用时，原表仍指着已经被改过的行。
+
+\sectionhead{评分依据\enspace 满分 10 分}
+\tagline{3 分}{原顺序的四行输出全部正确。}
+\tagline{3 分}{交换后的四行输出全部正确。}
+\tagline{2 分}{能说明 P 在两次运行中各写到哪一行，Q 各复制了哪两个数字。}
+\tagline{2 分}{能说明第一行的 \code{false} 对应引用身份，并解释 S 为什么影响原表，各 1 分。}
+
+\vfill
+{\small\color{muted}
+\textbf{规范出处}\quad Java SE 25 语言规范
+\href{https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html}{§10.1–10.4、§10.6（数组类型、存取和初始化）}，
+\href{https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html\#jls-10.7}{§10.7（数组的 \code{clone()}）}，
+\href{https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html\#jls-15.21.3}{§15.21.3（引用的 \code{==}）}。
+状态图中的编号和箭头表示对象身份与引用关系。\par
+\hyperlink{opening}{回到导读}\qquad\hyperlink{exercise}{回到第 3 页题目}\par
+}
+\end{document}

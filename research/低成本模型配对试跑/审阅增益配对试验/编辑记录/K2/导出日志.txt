@@ -1,0 +1,12 @@
+[WARNING] [makePDF] LaTeX Warning: You have requested release `2026/06/01' of
+  LaTeX, but only release `2025-11-01' is available.
+[WARNING] [makePDF] LaTeX Warning: You have requested release `2026/06/01' of
+  LaTeX, but only release `2025-11-01' is available.
+[WARNING] [makePDF] LaTeX Warning: You have requested release `2026/06/01' of
+  LaTeX, but only release `2025-11-01' is available.
+[WARNING] [makePDF] LaTeX Warning: You have requested release `2026/06/01' of
+  LaTeX, but only release `2025-11-01' is available.
+[WARNING] [makePDF] LaTeX Warning: You have requested release `2026/06/01' of
+  LaTeX, but only release `2025-11-01' is available.
+[WARNING] Missing character: There is no ≤ (U+2264) (U+2264) in font [lmroman10-regular]:mapping=tex-text;!
+[WARNING] Missing character: There is no ↔ (U+2194) (U+2194) in font [lmroman10-regular]:mapping=tex-text;!

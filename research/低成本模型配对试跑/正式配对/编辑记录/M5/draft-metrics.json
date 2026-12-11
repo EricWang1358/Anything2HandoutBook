@@ -1,0 +1,34 @@
+{
+  "model": "hy4-flash",
+  "finish_reason": "stop",
+  "requested_thinking": "disabled",
+  "max_tokens": 14000,
+  "usage": {
+    "prompt_tokens": 11182,
+    "completion_tokens": 6020,
+    "total_tokens": 17202,
+    "prompt_tokens_details": {
+      "cached_tokens": 9728
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "cost": 0,
+    "opencode": {
+      "billing_source": "go",
+      "list_cost": 0.00182258,
+      "allowance": 0.00109355,
+      "tokens": {
+        "input": 1454,
+        "output": 6020,
+        "reasoning": 0,
+        "cache_read": 9728,
+        "cache_write_5m": 0,
+        "cache_write_1h": 0
+      }
+    }
+  },
+  "opencode": null,
+  "seconds": 39.566,
+  "characters": 13522
+}

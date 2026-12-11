@@ -1,0 +1,11 @@
+public class Probe {
+    public static void main(String[] args) {
+        Lab.OrderStore store = new Lab.OrderStore();
+        Lab.LocalGateway gateway = new Lab.LocalGateway(Lab.Result.ACCEPTED, store);
+        Lab.OrderService service = new Lab.OrderService(new Lab.Catalog(), store, gateway);
+        for (int i = 0; i < 2; i++) {
+            System.out.println(service.place("B1", "bookstore-web", "M001", Lab.PayMethod.CARD)
+                + ", orders=" + store.count() + ", calls=" + gateway.calls());
+        }
+    }
+}

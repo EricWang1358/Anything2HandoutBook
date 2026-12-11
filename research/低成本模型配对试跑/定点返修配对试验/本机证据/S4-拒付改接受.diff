@@ -1,0 +1,11 @@
+--- Lab.java
++++ Lab.java
+@@ -197,7 +197,7 @@
+                 gateway.observeRequest(store, store.count());
+                 Result paid = gateway.request(memberId, bookId);
+                 if (paid != Result.ACCEPTED) {
+-                    return new DecideResult(Result.REJECTED, "GATEWAY_REJECTED");
++                    return new DecideResult(Result.ACCEPTED, "GATEWAY_REJECTED");
+                 }
+                 store.add(bookId, source, memberId, method);
+                 return new DecideResult(Result.ACCEPTED, "CARD_ORDER_SAVED");

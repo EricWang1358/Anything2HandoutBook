@@ -1,0 +1,19 @@
+javac -encoding UTF-8 Lab.java: 0
+java Lab: 1
+
+ASSERTION FAILED: Unexpected statement @ package expected
+--- expected ---
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+--- actual ---
+Customer: Lin
+Casablanca 1 days: 2.01
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.51
+Points: 4
+

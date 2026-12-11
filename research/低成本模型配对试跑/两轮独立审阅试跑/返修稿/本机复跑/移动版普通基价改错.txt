@@ -1,0 +1,4 @@
+javac: 0
+java: 1
+
+ASSERTION FAILED: Different statements: old vs moved @ package

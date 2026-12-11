@@ -1,0 +1,4 @@
+javac -encoding UTF-8 Lab.java: 0
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 Lab --step2: 0
+
+STEP2 OK (V2==V3, got 15.50 / 4 points)

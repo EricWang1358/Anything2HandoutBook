@@ -1,0 +1,4 @@
+['javac', 'Hello.java']: exit 0
+java Hello: exit 0, ok
+javac -encoding UTF-8 Lab.java: exit 0
+java Lab: exit 0, ALL CHECKS PASSED

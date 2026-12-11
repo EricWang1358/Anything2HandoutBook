@@ -1,0 +1,32 @@
+javac -encoding UTF-8 Lab.java: 0
+
+java Lab: 0
+== OLD ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== EXTRACTED ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== MOVED ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 5 days: 4.50
+Nova 3 days: 9.00
+Total: 15.50
+Points: 4
+== CHILDREN-3 BOUNDARY ==
+Customer: Lin
+Casablanca 1 days: 2.00
+Alice 3 days: 1.50
+Nova 3 days: 9.00
+Total: 12.50
+Points: 4
+Invalid-days check: days must be positive

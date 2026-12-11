@@ -1,0 +1,10 @@
+javac -encoding UTF-8 Lab.java → 0
+java Lab --broken → 1
+
+writeFirst=REJECTED orders=1 calls=1
+PASS: write-first returns declined
+PASS: write-first called gateway once
+Exception in thread "main" Lab$CheckFailed: FAIL: write-first leaves no order on decline
+	at Lab.check(Lab.java:149)
+	at Lab.runBrokenPath(Lab.java:225)
+	at Lab.main(Lab.java:234)

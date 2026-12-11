@@ -1,0 +1,13 @@
+﻿初稿	稿件	阶段	模型	结束原因	本地max_tokens	请求思考	输入tokens	输出tokens	其中推理tokens	请求秒数	计费来源	标价USD	额度USD	返回直接费用USD	正文结束标记
+N6	R3	shared	deepseek-v4.1-flash	stop	省略	disabled	5699	7348	0	68.624	go	0.0105273	0.00631638	0	1
+N6	J6	control	deepseek-v4.1-flash	length	省略	disabled	9019	8192	0	61.095	go	0.0125361	0.00752166	0	0
+N6	F4	second	deepseek-v4.1-flash	length	省略	disabled	9840	8192	0	78.697	go	0.0127824	0.00766944	0	0
+T3	P8	shared	hy4-flash	stop	省略	disabled	7314	9646	0	44.056	go	0.00322251	0.0019335	0	1
+T3	D7	control	hy4-flash	stop	省略	disabled	11699	10235	0	40.129	go	0.00369497	0.00221698	0	1
+T3	V2	second	hy4-flash	stop	省略	disabled	12410	23948	12475	128.237	go	0.00759809	0.00455885	0	1
+L8	E5	shared	deepseek-v4.1-flash	length	省略	disabled	7380	8192	0	78.271	go	0.0120444	0.00722664	0	0
+L8	H9	control	deepseek-v4.1-flash	length	省略	disabled	10209	8192	0	64.64	go	0.0128931	0.00773586	0	0
+L8	K2	second	deepseek-v4.1-flash	length	省略	disabled	10991	8192	0	63.602	go	0.0131277	0.00787662	0	0
+K7	C1	shared	hy4-flash	stop	省略	disabled	8431	12057	0	48.198	go	0.00397819	0.00238691	0	1
+K7	W8	control	hy4-flash	stop	省略	disabled	14048	12597	0	47.903	go	0.00452312	0.00271387	0	1
+K7	G6	second	hy4-flash	stop	省略	disabled	14838	14119	0	58.829	go	0.0050061	0.00300366	0	1
