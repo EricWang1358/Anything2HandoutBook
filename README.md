@@ -4,15 +4,15 @@
 
 ## 使用 Skill
 
-把 [technical-book-workflow](skills/technical-book-workflow/) 整个目录放进你的 Agent 使用的技能目录，或在对话中直接让它读取 [SKILL.md](skills/technical-book-workflow/SKILL.md)。目录里的参考文档和脚本与入口一起使用。给出目标读者、已有材料、读完要做成的一件事，以及这次要交提纲、样节还是完整章。
+把 [anything2handoutbook](skills/anything2handoutbook/) 整个目录放进你的 Agent 使用的技能目录，或在对话中直接让它读取 [SKILL.md](skills/anything2handoutbook/SKILL.md)。在 AGY 中调用 `/anything2handoutbook`。给出目标读者、已有材料、读完要做成的一件事，以及这次要交提纲、样节还是完整章。
 
-> 用 technical-book-workflow 处理我给的材料。先列两套有实质差异的目录，确定前置和章卡，再试写一节。交正文、可复跑实验、独立题卷和解析。
+> 用 anything2handoutbook 处理我给的材料。先列两套有实质差异的目录，确定前置和章卡，再试写一节。交正文、可复跑实验、独立题卷和解析。
 
 完整长章可以把放行设成持续工作的完成条件。
 
-> /goal 用 technical-book-workflow 把这些材料编成一章完整讲义。固定读者任务和验收线，至少做两轮独立审阅。每次未达标就按证据定点返修，把最新整章送进下一轮独立审阅，直到最终版通过。六维均分至少 9、每维至少 8、所有适用教法项为 2，无待核项或实质问题。交正文、学科验证材料、题卷、解析及给分依据、最终阅读版和各轮审阅记录。
+> /goal 用 anything2handoutbook 把这些材料编成一章完整讲义。固定读者任务和验收线，至少做两轮独立审阅。每次未达标就按证据定点返修，把最新整章送进下一轮独立审阅，直到最终版通过。六维均分至少 9、每维至少 8、所有适用教法项为 2，无待核项或实质问题。交正文、学科验证材料、题卷、解析及给分依据、最终阅读版和各轮审阅记录。
 
-[完整手册 PDF](docs/technical-book-workflow.pdf) · [LaTeX 源码](docs/technical-book-workflow.tex) · [盲评提示词与 30 个评分点](skills/technical-book-workflow/references/blind-review.md)
+[完整手册 PDF](docs/technical-book-workflow.pdf) · [LaTeX 源码](docs/technical-book-workflow.tex) · [盲评提示词与 30 个评分点](skills/anything2handoutbook/references/blind-review.md)
 
 ## 论文与研究
 

@@ -1,5 +1,5 @@
 ---
-name: technical-book-workflow
+name: anything2handoutbook
 description: 把课件、笔记、习题、代码和项目材料编成学科讲义或书。适用于数学、化学、计算机等学科学习，以及按 JD 准备笔试和面试。用于梳理前置、规划章节、试写、设计练习和独立审读。
 ---
 
