@@ -1,32 +1,88 @@
 # Anything2HandoutBook
 
-把课件、笔记、习题、代码和项目经历编成读者能学、能做、能自验的讲义或书。可以用来学数学、化学、计算机等学科，也可以整理项目讲义和岗位笔试、面试材料。
+**简体中文** · [English](README.en.md)
 
-## 使用 Skill
+把课件、课堂字幕、笔记和代码整理成自学讲义。这个 AI 技能会沿着同一个例子讲清原理，让你先动手解题，再给出能核对的答案。
 
-把 [anything2handoutbook](skills/anything2handoutbook/) 整个目录放进你的 Agent 使用的技能目录，或在对话中直接让它读取 [SKILL.md](skills/anything2handoutbook/SKILL.md)。在 AGY 中调用 `/anything2handoutbook`。给出目标读者、已有材料、读完要做成的一件事，以及这次要交提纲、样节还是完整章。
+[看 12 页样章 PDF](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf) · [查看示例代码](research/Terra中篇试跑/成稿/Bookshop.java) · [用自己的材料试一节](#用自己的材料试一节)
 
-同时写明读者拿到的是单文件 PDF，还是讲义和固定版本的配套源码。两种交付分别按 [内容覆盖与读者包](skills/anything2handoutbook/references/project.md#读者拿到的材料与内容范围) 定章卡，再按 [实际阅读格式](skills/anything2handoutbook/references/first-draft.md#把实际阅读格式做出来) 实走验收。
+## 47 页课件怎样变成 12 页讲义
 
-| 入口 | 可以这样说 |
+书店开始支持信用卡支付。顾客刷卡被拒，屏幕上显示交易失败。**这时，后台应该有几笔新订单？**
+
+[![第 4 页节选。旧版先写订单再请求支付，拒付后多出一笔订单。新版先检查支付结果，拒付时直接返回。](docs/preview/bookshop-zh.png)](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf)
+
+两版程序都返回 `REJECTED`。如果只检查屏幕上的提示，旧版的错误就漏过去了。样章让你分别运行新旧两版程序。每次从零笔订单开始，让同一个模拟网关拒付，再数一遍订单。
+
+[课件要点与出处](research/低成本模型配对试跑/材料-书店.md) · [从首稿到定稿](research/Terra中篇试跑/对照结果.md) · [排版源文件](research/Terra中篇试跑/成稿/章节.tex)
+
+<details>
+<summary><strong>翻到第 8 页，试做四道题</strong></summary>
+
+![第 8 页原题，涵盖访客预订、拒付、跨服务查书和修改测试条件。](docs/preview/bookshop-exercises.png)
+
+第 9 页有解析、给分点和来源。第 10–12 页收录了完整 Java 代码。只拿到这份 PDF，也能把例子复现出来。
+
+</details>
+
+<details>
+<summary><strong>在本机复现这笔多出来的订单</strong></summary>
+
+把 [Bookshop.java](research/Terra中篇试跑/成稿/Bookshop.java) 保存到空目录，在该目录中逐行运行。示例用 JDK 25 验证，数据只存在内存里，无需支付账户或网络服务。
+
+```sh
+javac -encoding UTF-8 Bookshop.java
+java Bookshop
+java Bookshop old
+java Bookshop new
+```
+
+第一条 `java` 命令跑完六项检查。`old` 故意触发断言并以退出码 1 结束，接着单独运行 `new`，它应以 0 退出。比较两行末尾的订单增量。
+
+```text
+decline: got REJECTED payment declined added=1
+PASS decline REJECTED payment declined added=0
+```
+
+</details>
+
+## 用自己的材料试一节
+
+1. 下载或克隆本仓库，用能读本地文件的 AI 助手打开仓库。把下面的 `课程资料` 换成你的文件夹路径。
+2. 复制下面这段话，换成你的学习基础和问题。先做一节，看看例子能否讲清你真正卡住的地方。
+
+```text
+请先读 skills/anything2handoutbook/SKILL.md，按其中的流程使用「课程资料」里的课件和笔记。
+我会写简单的 Java 方法，但不清楚什么时候需要接口。请用中文写一节自学讲义。
+从一个能运行的小程序开始，改变一个需求，让我先猜原来的写法哪里会出错。
+给出修改前后的运行结果，再出一道换条件的题。答案另放，出处放在页底或段后。
+这次只交 Markdown 样节和示例代码，标明哪些结果已经实际跑过。
+```
+
+经常使用时，把 [整个技能目录](skills/anything2handoutbook/) 复制到助手的技能目录，保留 `references/` 和 `scripts/`。在 AGY 中可用 `/anything2handoutbook` 调用。需要中英双语讲义时，在提示词中指定两种语言，并要求两版共用例题、题号和代码。
+
+也可以换成数学推导、化学实验或面试练习。例如，准备数学考试时，可以让助手先演示一道例题，再改动定义域，问你原来的解法是否仍然成立。
+
+### 已经有稿子了？
+
+| 任务 | 可以直接这样问 |
 | --- | --- |
-| **做** | 把这份课件和习题写成一章数学讲义。定前置和章卡，交正文、习题、解答和阅读版。 |
-| **审** | 审这份 PDF。按题面独立做题、复查关键结论，给页码、细评分和放行判断。 |
-| **修** | 按这份审阅意见修当前章。复验有歧义的题面、实验和最终导出。 |
-| **润色** | 润色这一节的中文。保留事实、推理、代码和作者语气。 |
+| 审稿 | 遮住答案做这份题卷。哪道题缺条件？给我两个都符合题意的答案和对应页码。 |
+| 返修 | 按审稿意见补齐条件，再用原来的反例检查。保留其他章节。 |
+| 润色 | 保留推导、数字和作者语气。把正文里的字幕时间码和文献出处移到脚注或段后。 |
 
-完整长章和需要多轮整改的稿子，推荐用 `/goal` 固定完成条件，并用独立子代理控稿。
+## 完整一章怎么验收
 
-> /goal 用 anything2handoutbook 把这些材料编成一章完整讲义。固定读者任务和验收线。请未参与写作的独立子代理审冻结首稿，按意见返修后换一个独立子代理复审。两轮起步，继续迭代到最终成品通过放行检查。每道题保留独立作答与歧义检查，关键结论有区分性证据，最终成品有实走记录。六维均分至少 9、每维至少 8、所有适用教法项为 2，无待核项或实质问题。交正文、验证材料、题卷、解析、最终阅读版和各轮评审原件。
+完整章至少经过两轮独立审阅。先让没参与写作的读者或 AI 会话只看题面、独立作答、复跑示例。作者修完后，换一位审阅者复查。最后再打开实际交付的 PDF，确认读者找得到前置知识、做题时看不到答案、核对时能跳到对应解析。缺少独立复核的稿件保留草稿标记。
 
-完整稿的 [放行规约](skills/anything2handoutbook/references/release.md) 提供证据格式和校验命令。用 [Codex 完成前检查](skills/anything2handoutbook/references/goal.md) 可让 `update_goal(complete)` 在实际放行失败时被拦截。
+书店样章的首稿就有个容易漏掉的问题。读者点开短练答案，会同时看到综合题的答案。定稿把两处解析分到第 5 页和第 9 页。[查看复审记录](research/Terra中篇试跑/H4独立复审.md)
 
-[完整手册 PDF](docs/technical-book-workflow.pdf) · [LaTeX 源码](docs/technical-book-workflow.tex) · [盲评提示词与 30 个评分点](skills/anything2handoutbook/references/blind-review.md)
+[完整手册 PDF](docs/technical-book-workflow.pdf) · [手册源码](docs/technical-book-workflow.tex) · [审稿评分表](skills/anything2handoutbook/references/blind-review.md) · [交付检查](skills/anything2handoutbook/references/release.md) · [Codex /goal 配置](skills/anything2handoutbook/references/goal.md)
 
-## 论文与研究
+## 试验结果与局限
 
-- [《技术讲义写作工作流的工程实验》PDF](research/工程论文/paper.pdf) · [论文源码和复跑说明](research/工程论文/README.md)
-- [写作工作流的上游调研](research/开源调研.md) · [SWE5006 的十项教法与证据](research/SWE5006实录与课件对照.md)
-- [历次对照、匿名稿、盲评及运行记录](research/README.md)
+在四对 Java 讲义的对照试验中，作者再自查一轮的四份稿件共留下 18 项实质缺陷，增加独立审阅的四份共留下 6 项。两组都没有稿件在这次限定轮次内通过完整验收。现有试验集中在软件工程，其他学科的效果还需验证。
 
-现有对照主要使用软件工程与编程材料。四对 Java 章稿中，增加第二轮独立反馈后，实质缺陷从 18 项降到 6 项。另一轮同稿双评中，细评分复核改变了小样本的均分排序，四份候审稿仍未达交付线。完整长章的稳定通过率仍需端到端对照数据。 [审阅增益](research/低成本模型配对试跑/审阅增益配对试验/对照结果.md) · [同稿双评](research/低成本模型配对试跑/定点返修配对试验/评分复核.md)
+[对照试验](research/低成本模型配对试跑/审阅增益配对试验/对照结果.md) · [同稿双评](research/低成本模型配对试跑/定点返修配对试验/评分复核.md) · [研究论文 PDF](research/工程论文/paper.pdf) · [复跑说明](research/工程论文/README.md) · [研究档案](research/README.md)
+
+[上游调研](research/开源调研.md) · [课程材料与教学方法对照](research/SWE5006实录与课件对照.md)
