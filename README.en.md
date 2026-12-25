@@ -4,7 +4,15 @@
 
 Turn lecture slides, transcripts, notes, and code into a self-study guide. This AI agent skill follows one example through a lesson, asks you to predict what happens, and gives you a way to check your answer.
 
-[Read the 12-page sample in Chinese](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf) · [Get the Java example](research/Terra中篇试跑/成稿/Bookshop.java) · [Try your own material](#try-your-own-material)
+[Read the 12-page sample in Chinese](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf) · [Get the Java example](research/Terra中篇试跑/成稿/Bookshop.java) · [Download the skill ZIP](https://github.com/EricWang1358/Anything2HandoutBook/releases/latest/download/anything2handoutbook.zip) · [Try a lesson](#try-your-own-material)
+
+**Install for Codex** from your project directory with Node.js 22.20 or later and Git.
+
+```sh
+npx --yes skills add EricWang1358/Anything2HandoutBook --skill anything2handoutbook -a codex -y
+```
+
+This installs the skill in `.agents/skills/anything2handoutbook/` in the current project. Omit `-a codex -y` to choose another agent. For a manual install, extract the ZIP from [Releases](https://github.com/EricWang1358/Anything2HandoutBook/releases/latest) and copy the entire `anything2handoutbook` folder into your agent's skills directory.
 
 ## From 47 slides to a 12-page chapter
 
@@ -50,11 +58,11 @@ PASS decline REJECTED payment declined added=0
 
 ## Try your own material
 
-1. Download or clone this repository and open it in an AI agent that can read local files. Replace `course-notes` below with the path to your materials.
+1. Start a fresh agent session in the project where you installed the skill. You can also open this repository directly and ask the agent to read [SKILL.md](skills/anything2handoutbook/SKILL.md) first. Replace `course-notes` below with the path to your materials.
 2. Paste this prompt and adapt the learner's background and question. Start with one lesson to see whether the example clears up the point you find confusing.
 
 ```text
-Read skills/anything2handoutbook/SKILL.md and follow its workflow.
+Use the anything2handoutbook skill.
 Use the slides and notes in "course-notes" to write a self-study lesson in English.
 I can write simple Java methods, but I don't know when to introduce an interface.
 Start with a runnable program. Change one requirement and ask me to predict what breaks.
@@ -63,7 +71,7 @@ Keep the answer separate. Put sources in footnotes or after the relevant paragra
 For now, deliver one Markdown lesson and the code. Say which results you actually ran.
 ```
 
-For repeated use, copy the [whole skill folder](skills/anything2handoutbook/) into your agent's skills directory, including `references/` and `scripts/`. In AGY, invoke `/anything2handoutbook`. The skill instructions and sample PDF are in Chinese. For a bilingual handout, request English and Chinese versions with matching examples, exercise numbers, and code.
+In AGY, invoke `/anything2handoutbook`. The skill instructions and sample PDF are in Chinese. For a bilingual handout, request English and Chinese versions with matching examples, exercise numbers, and code.
 
 You can also use the skill for math, chemistry labs, or interview practice. For a math lesson, ask for a worked example, then change the domain and predict whether the same solution still holds.
 

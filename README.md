@@ -4,7 +4,15 @@
 
 把课件、课堂字幕、笔记和代码整理成自学讲义。这个 AI 技能会沿着同一个例子讲清原理，让你先动手解题，再给出能核对的答案。
 
-[看 12 页样章 PDF](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf) · [查看示例代码](research/Terra中篇试跑/成稿/Bookshop.java) · [用自己的材料试一节](#用自己的材料试一节)
+[看 12 页样章 PDF](research/Terra中篇试跑/成稿/让书店架构随需求生长.pdf) · [查看示例代码](research/Terra中篇试跑/成稿/Bookshop.java) · [下载技能 ZIP](https://github.com/EricWang1358/Anything2HandoutBook/releases/latest/download/anything2handoutbook.zip) · [试写一节](#用自己的材料试一节)
+
+**一键安装到 Codex**　在要写讲义的项目目录中运行，需 Node.js 22.20 或更高版本和 Git。
+
+```sh
+npx --yes skills add EricWang1358/Anything2HandoutBook --skill anything2handoutbook -a codex -y
+```
+
+技能会装到当前项目的 `.agents/skills/anything2handoutbook/`。要选择其他助手，去掉末尾的 `-a codex -y`。也可以从 [Releases](https://github.com/EricWang1358/Anything2HandoutBook/releases/latest) 下载 ZIP，解压后把整个 `anything2handoutbook` 文件夹放到助手的技能目录。
 
 ## 47 页课件怎样变成 12 页讲义
 
@@ -48,18 +56,18 @@ PASS decline REJECTED payment declined added=0
 
 ## 用自己的材料试一节
 
-1. 下载或克隆本仓库，用能读本地文件的 AI 助手打开仓库。把下面的 `课程资料` 换成你的文件夹路径。
+1. 安装后，在项目目录中打开新的助手会话。也可以直接打开本仓库，让助手先读 [SKILL.md](skills/anything2handoutbook/SKILL.md)。把下面的 `课程资料` 换成你的文件夹路径。
 2. 复制下面这段话，换成你的学习基础和问题。先做一节，看看例子能否讲清你真正卡住的地方。
 
 ```text
-请先读 skills/anything2handoutbook/SKILL.md，按其中的流程使用「课程资料」里的课件和笔记。
+请用 anything2handoutbook 技能，读取「课程资料」里的课件和笔记。
 我会写简单的 Java 方法，但不清楚什么时候需要接口。请用中文写一节自学讲义。
 从一个能运行的小程序开始，改变一个需求，让我先猜原来的写法哪里会出错。
 给出修改前后的运行结果，再出一道换条件的题。答案另放，出处放在页底或段后。
 这次只交 Markdown 样节和示例代码，标明哪些结果已经实际跑过。
 ```
 
-经常使用时，把 [整个技能目录](skills/anything2handoutbook/) 复制到助手的技能目录，保留 `references/` 和 `scripts/`。在 AGY 中可用 `/anything2handoutbook` 调用。需要中英双语讲义时，在提示词中指定两种语言，并要求两版共用例题、题号和代码。
+在 AGY 中可用 `/anything2handoutbook` 调用。需要中英双语讲义时，在提示词中指定两种语言，并要求两版共用例题、题号和代码。
 
 也可以换成数学推导、化学实验或面试练习。例如，准备数学考试时，可以让助手先演示一道例题，再改动定义域，问你原来的解法是否仍然成立。
 
